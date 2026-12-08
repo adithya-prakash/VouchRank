@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: vouchrank-postgres
+    environment:
+      POSTGRES_USER: vouchrank
+      POSTGRES_PASSWORD: vouchrank
+      POSTGRES_DB: vouchrank
+    ports:
+      - "5432:5432"
+    volumes:
+      - vouchrank_pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./db/seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vouchrank -d vouchrank"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: vouchrank-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgres://vouchrank:vouchrank@postgres:5432/vouchrank
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+volumes:
+  vouchrank_pgdata:

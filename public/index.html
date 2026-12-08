@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VouchRank — AI Talent Intelligence & Peer-Vouched Shortlists</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="cosmic-canvas" aria-hidden="true">
+    <div class="starfield"></div>
+    <div class="light-rays"></div>
+    <div class="horizon-arc"></div>
+    <div class="horizon-rim"></div>
+  </div>
+
+  <div class="relative z-10 min-h-screen flex flex-col">
+    <header class="sticky top-0 z-30 border-b border-white/10 bg-[#06060A]/75 backdrop-blur-xl">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <button id="brandBtn" type="button" class="flex items-center gap-2.5 text-left group">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" class="text-white transition-transform group-hover:scale-105">
+            <circle cx="3.5" cy="3.5" r="1.6" fill="currentColor" />
+            <circle cx="10" cy="3.5" r="1.6" fill="currentColor" />
+            <circle cx="16.5" cy="3.5" r="1.6" fill="currentColor" opacity="0.55" />
+            <circle cx="3.5" cy="10" r="1.6" fill="currentColor" />
+            <circle cx="10" cy="10" r="1.6" fill="#D98A4E" />
+            <circle cx="16.5" cy="10" r="1.6" fill="currentColor" />
+            <circle cx="3.5" cy="16.5" r="1.6" fill="currentColor" opacity="0.55" />
+            <circle cx="10" cy="16.5" r="1.6" fill="#B8338A" />
+            <circle cx="16.5" cy="16.5" r="1.6" fill="currentColor" />
+          </svg>
+          <span class="text-[17px] font-bold tracking-[-0.03em] text-white">VouchRank</span>
+        </button>
+
+        <nav class="hidden md:flex items-center gap-1" id="topNav">
+          <button type="button" class="nav-link active" data-view="overview">Overview</button>
+          <button type="button" class="nav-link" data-view="talent">Talent Pool</button>
+          <button type="button" class="nav-link" data-view="graph">Vouch Graph</button>
+          <button type="button" class="nav-link" data-view="outreach">Outreach Queue</button>
+          <button type="button" class="nav-link" data-view="api">API &amp; Docker</button>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <span id="storageBadge" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-gray-300">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span id="storageBadgeText">Syncing...</span>
+          </span>
+          <button id="openNewRoleBtn" type="button" class="glow-pill-cta">
+            <span class="glow-pill-cta-inner">+ New Role</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="md:hidden flex items-center gap-1 overflow-x-auto px-4 pb-2.5" id="mobileNav">
+        <button type="button" class="nav-link active whitespace-nowrap" data-view="overview">Overview</button>
+        <button type="button" class="nav-link whitespace-nowrap" data-view="talent">Talent Pool</button>
+        <button type="button" class="nav-link whitespace-nowrap" data-view="graph">Vouch Graph</button>
+        <button type="button" class="nav-link whitespace-nowrap" data-view="outreach">Outreach Queue</button>
+        <button type="button" class="nav-link whitespace-nowrap" data-view="api">API &amp; Docker</button>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
+      <section id="view-overview" class="space-y-8">
+        <div class="text-center max-w-3xl mx-auto pt-2 pb-1">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.06] border border-white/10 text-[12px] font-medium text-gray-200 mb-5">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#B8338A]"></span>
+            AI Talent Intelligence
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-white leading-[1.08]">
+            Hire candidates vouched by builders you trust
+          </h1>
+          <p class="mt-4 text-sm sm:text-base text-[#9CA3AF] max-w-xl mx-auto leading-relaxed">
+            Turn peer referrals and proof-of-work into ranked shortlists in seconds.
+          </p>
+          <div class="mt-7 flex items-center justify-center gap-3">
+            <button id="runLiveRankingBtn" type="button" class="hero-cta-btn inline-flex items-center gap-2">
+              <span>Run Live Ranking</span>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+          <div id="readinessCard" class="glass-panel p-6 sm:p-7 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs uppercase tracking-wider font-semibold text-gray-400">Active Shortlist Readiness</span>
+                <span id="readinessRoleChip" class="text-xs px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-gray-300">Role</span>
+              </div>
+              <div class="mt-4 flex items-baseline gap-3 flex-wrap">
+                <div id="matchConfidenceValue" class="text-4xl sm:text-[42px] font-bold tracking-[-0.03em] text-white tabular-nums">94.2%</div>
+                <div class="text-sm font-medium text-gray-300">Match Confidence</div>
+                <span id="vouchLiftBadge" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/25 tabular-nums">
+                  +12.4% vouch lift
+                </span>
+              </div>
+              <p id="readinessSummaryText" class="mt-2.5 text-xs sm:text-sm text-[#9CA3AF]">
+                Top 3 candidates combine verified stack coverage with peer-backed trust multipliers.
+              </p>
+            </div>
+
+            <div class="mt-6 pt-5 border-t border-white/10 flex flex-wrap items-center gap-2.5">
+              <button id="openAddCandidateBtn" type="button" class="pill-action-btn">+ Add Candidate</button>
+              <button id="openQuickVouchBtn" type="button" class="pill-action-btn">Add Vouch</button>
+              <button id="exportCsvBtn" type="button" class="pill-action-btn">Export CSV</button>
+            </div>
+          </div>
+
+          <div id="rubricMatcherCard" class="glass-panel p-6 sm:p-7 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-xs uppercase tracking-wider font-semibold text-gray-400">Role-to-Candidate Rubric Matcher</span>
+              <span class="text-xs text-gray-400 tabular-nums">100 pt Deterministic Model</span>
+            </div>
+
+            <div class="space-y-2.5 relative">
+              <div class="glass-panel-sm p-3.5 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="text-[11px] uppercase tracking-wider text-gray-400">Target Role &amp; Stack Weight</div>
+                  <div id="matcherRoleTitle" class="text-sm font-semibold text-white truncate mt-0.5">Backend Founding Engineer</div>
+                  <div id="matcherRoleStack" class="text-xs text-gray-400 truncate mt-0.5">Node.js · PostgreSQL · Redis · TypeScript · Docker</div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-lg font-bold text-white tabular-nums">50 pts</div>
+                  <div class="text-[11px] text-[#D98A4E]">Must-Have Weight</div>
+                </div>
+              </div>
+
+              <div class="flex justify-center -my-3 relative z-10">
+                <button id="swapMatcherBtn" type="button" class="swap-circle-btn" title="Cycle Top Vouched Match">
+                  <span class="text-sm font-bold">⇅</span>
+                </button>
+              </div>
+
+              <div class="glass-panel-sm p-3.5 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="text-[11px] uppercase tracking-wider text-gray-400">Top Vouched Candidate</div>
+                  <div id="matcherCandidateName" class="text-sm font-semibold text-white truncate mt-0.5">Aarav Mehta</div>
+                  <div id="matcherCandidateBreakdown" class="text-xs text-gray-400 truncate mt-0.5 tabular-nums">Skills 50 · Exp+Nice 17.5 · GH 9.6 · Vouch 15</div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div id="matcherCandidateScore" class="text-lg font-bold text-emerald-300 tabular-nums">92.1</div>
+                  <div class="text-[11px] text-gray-400">Composite / 100</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-panel p-5 sm:p-6">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <label for="roleSelector" class="text-xs uppercase tracking-wider font-semibold text-gray-400">Active Role</label>
+                <select id="roleSelector" class="input-glass !w-auto min-w-[240px] !py-1.5 !px-3 font-semibold">
+                </select>
+                <span id="roleMetaInfo" class="text-xs text-gray-400 tabular-nums"></span>
+              </div>
+              <div id="roleSkillChips" class="flex flex-wrap gap-1.5 pt-1"></div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <div class="relative">
+                <input id="searchInput" type="text" placeholder="Search name, skill, location..." class="input-glass sm:w-64 !pl-9 !py-2" />
+                <svg class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 20 20" fill="none">
+                  <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.6" />
+                  <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+              </div>
+              <div id="stageFilters" class="flex items-center gap-1 flex-wrap">
+                <button type="button" class="pill-action-btn stage-filter active bg-white/15 border-white/25" data-stage="All">All</button>
+                <button type="button" class="pill-action-btn stage-filter" data-stage="Sourced">Sourced</button>
+                <button type="button" class="pill-action-btn stage-filter" data-stage="Vouched">Vouched</button>
+                <button type="button" class="pill-action-btn stage-filter" data-stage="Contacted">Contacted</button>
+                <button type="button" class="pill-action-btn stage-filter" data-stage="Shortlisted">Shortlisted</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-white/10 text-[11.5px] uppercase tracking-wider text-gray-400">
+                  <th class="py-3 pr-3 font-semibold">Rank</th>
+                  <th class="py-3 px-3 font-semibold">Candidate</th>
+                  <th class="py-3 px-3 font-semibold">Stage</th>
+                  <th class="py-3 px-3 font-semibold min-w-[210px]">Skill Score vs. Vouch Signal</th>
+                  <th class="py-3 px-3 font-semibold text-right">GitHub</th>
+                  <th class="py-3 px-3 font-semibold text-right">Total Fit</th>
+                  <th class="py-3 pl-3 font-semibold text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="rankingTableBody" class="divide-y divide-white/5 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-talent" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold tracking-[-0.03em] text-white">Talent Pool Directory</h2>
+            <p class="text-sm text-[#9CA3AF]">All 15+ sourced and peer-vouched builders scored against your active role.</p>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button id="talentAddCandidateBtn" type="button" class="pill-action-btn">+ Add Candidate</button>
+            <button id="talentExportBtn" type="button" class="pill-action-btn">Export CSV</button>
+          </div>
+        </div>
+        <div id="talentGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <section id="view-graph" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold tracking-[-0.03em] text-white">Vouch Graph</h2>
+            <p class="text-sm text-[#9CA3AF]">Verified back-channel referrals, trust weights, and peer endorsements.</p>
+          </div>
+          <button id="graphAddVouchBtn" type="button" class="glow-pill-cta">
+            <span class="glow-pill-cta-inner">+ Record Peer Vouch</span>
+          </button>
+        </div>
+        <div id="vouchGraphGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <section id="view-outreach" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold tracking-[-0.03em] text-white">Outreach Queue</h2>
+            <p class="text-sm text-[#9CA3AF]">Ready-to-send 2-step Email &amp; WhatsApp sequences for vouched and shortlisted candidates.</p>
+          </div>
+        </div>
+        <div id="outreachQueueList" class="space-y-4"></div>
+      </section>
+
+      <section id="view-api" class="hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold tracking-[-0.03em] text-white">API &amp; Docker Architecture</h2>
+          <p class="text-sm text-[#9CA3AF]">Production-ready Express + PostgreSQL endpoints with automatic in-memory &amp; localStorage fallback.</p>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="glass-panel p-6 space-y-4">
+            <h3 class="text-base font-semibold text-white">REST API Endpoints</h3>
+            <div class="space-y-2.5 text-xs font-mono">
+              <div class="glass-panel-sm p-3 flex items-center justify-between"><span class="text-emerald-300">GET /api/health</span><span class="text-gray-400">DB mode &amp; status</span></div>
+              <div class="glass-panel-sm p-3 flex items-center justify-between"><span class="text-emerald-300">GET /api/roles</span><span class="text-gray-400">List hiring roles</span></div>
+              <div class="glass-panel-sm p-3 flex items-center justify-between"><span class="text-amber-300">POST /api/roles</span><span class="text-gray-400">Create role &amp; rubric</span></div>
+              <div class="glass-panel-sm p-3 flex items-center justify-between"><span class="text-emerald-300">GET /api/candidates?roleId=1</span><span class="text-gray-400">Ranked shortlist</span></div>
+              <div class="glass-panel-sm p-3 flex items-center justify-between"><span class="text-amber-300">POST /api/candidates</span><span class="text-gray-400">Add candidate + GitHub sync</span></div>
+              <div class="glass-panel-sm p-3 flex items-center justify-between"><span class="text-pink-300">PATCH /api/candidates/:id/stage</span><span class="text-gray-400">Update pipeline stage</span></div>
+              <div class="glass-panel-sm p-3 flex items-center justify-between"><span class="text-amber-300">POST /api/candidates/:id/github-sync</span><span class="text-gray-400">Live GitHub signal fetch</span></div>
+              <div class="glass-panel-sm p-3 flex items-center justify-between"><span class="text-amber-300">POST /api/vouches</span><span class="text-gray-400">Add vouch &amp; auto-promote</span></div>
+            </div>
+          </div>
+
+          <div class="glass-panel p-6 space-y-4">
+            <h3 class="text-base font-semibold text-white">Docker Compose Quickstart</h3>
+            <pre class="glass-panel-sm p-4 text-xs text-gray-200 overflow-x-auto leading-relaxed">docker compose up --build -d</pre>
+            <div class="text-xs text-[#9CA3AF] space-y-2">
+              <p>Starts <code class="text-white">vouchrank-app</code> on port <code class="text-white">3000</code> and <code class="text-white">vouchrank-postgres</code> on port <code class="text-white">5432</code> with automatic schema &amp; seed initialization.</p>
+              <p>Live Health Check:</p>
+            </div>
+            <button id="testHealthBtn" type="button" class="pill-action-btn">Test /api/health</button>
+            <pre id="healthOutput" class="glass-panel-sm p-3 text-xs text-emerald-300 hidden"></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="copilotBackdrop" class="drawer-backdrop hidden"></div>
+  <aside id="copilotDrawer" class="drawer-panel glass-panel p-6 hidden" aria-label="Candidate Copilot">
+    <div id="copilotContent"></div>
+  </aside>
+
+  <div id="roleModal" class="modal-backdrop hidden">
+    <div class="glass-panel w-full max-w-lg p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-white tracking-[-0.02em]">Create New Role &amp; Rubric</h3>
+        <button type="button" class="text-gray-400 hover:text-white text-xl leading-none" data-close-modal="roleModal">&times;</button>
+      </div>
+      <form id="newRoleForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-gray-300 mb-1">Role Title</label>
+          <input id="roleTitleInput" type="text" required placeholder="e.g. Staff Distributed Systems Engineer" class="input-glass" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-gray-300 mb-1">Department</label>
+            <input id="roleDeptInput" type="text" value="Core Engineering" class="input-glass" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-300 mb-1">Min Experience (Years)</label>
+            <input id="roleExpInput" type="number" step="0.5" min="0" value="3" class="input-glass tabular-nums" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-300 mb-1">Must-Have Skills (comma-separated, 50 pts)</label>
+          <input id="roleMustInput" type="text" required placeholder="Node.js, PostgreSQL, Redis, TypeScript, Docker" class="input-glass" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-300 mb-1">Nice-to-Have Skills (comma-separated, 10 pts)</label>
+          <input id="roleNiceInput" type="text" placeholder="Kafka, Kubernetes, Go" class="input-glass" />
+        </div>
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button type="button" class="pill-action-btn" data-close-modal="roleModal">Cancel</button>
+          <button type="submit" class="hero-cta-btn !py-2 !px-5 !text-xs">Save Role &amp; Rank</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="vouchModal" class="modal-backdrop hidden">
+    <div class="glass-panel w-full max-w-lg p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-white tracking-[-0.02em]">Add Peer Vouch</h3>
+        <button type="button" class="text-gray-400 hover:text-white text-xl leading-none" data-close-modal="vouchModal">&times;</button>
+      </div>
+      <form id="newVouchForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-gray-300 mb-1">Candidate</label>
+          <select id="vouchCandidateSelect" class="input-glass"></select>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-gray-300 mb-1">Voucher Name</label>
+            <input id="voucherNameInput" type="text" required placeholder="e.g. Elena Vance" class="input-glass" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-300 mb-1">Voucher Title / Org</label>
+            <input id="voucherRoleInput" type="text" placeholder="e.g. Staff Engineer, Stripe" class="input-glass" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-gray-300 mb-1">Relationship</label>
+            <select id="vouchRelationSelect" class="input-glass">
+              <option value="Worked Together">Worked Together</option>
+              <option value="Hackathon Teammate">Hackathon Teammate</option>
+              <option value="Open-Source Maintainer">Open-Source Maintainer</option>
+              <option value="Tech Lead">Tech Lead</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-300 mb-1">Trust Weight</label>
+            <select id="vouchWeightSelect" class="input-glass">
+              <option value="1.0">1.0x Peer (+6 pts)</option>
+              <option value="1.5">1.5x Verified Lead (+9 pts)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-300 mb-1">Endorsement Note</label>
+          <textarea id="vouchNoteInput" rows="3" required placeholder="Concrete proof of execution, reliability, or technical ownership..." class="input-glass"></textarea>
+        </div>
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button type="button" class="pill-action-btn" data-close-modal="vouchModal">Cancel</button>
+          <button type="submit" class="hero-cta-btn !py-2 !px-5 !text-xs">Submit Vouch &amp; Re-Rank</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="candidateModal" class="modal-backdrop hidden">
+    <div class="glass-panel w-full max-w-lg p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-white tracking-[-0.02em]">Add Candidate to Talent Pool</h3>
+        <button type="button" class="text-gray-400 hover:text-white text-xl leading-none" data-close-modal="candidateModal">&times;</button>
+      </div>
+      <form id="newCandidateForm" class="space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-gray-300 mb-1">Full Name</label>
+            <input id="candNameInput" type="text" required placeholder="e.g. Ananya Iyer" class="input-glass" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-300 mb-1">Email</label>
+            <input id="candEmailInput" type="email" required placeholder="ananya@example.com" class="input-glass" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-300 mb-1">Headline</label>
+          <input id="candHeadlineInput" type="text" required placeholder="Senior Systems Engineer · Distributed Storage" class="input-glass" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-gray-300 mb-1">GitHub Username</label>
+            <input id="candGithubInput" type="text" placeholder="octocat" class="input-glass" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-300 mb-1">Experience (Yrs)</label>
+            <input id="candExpInput" type="number" step="0.5" min="0" value="3" class="input-glass tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-300 mb-1">Location</label>
+            <input id="candLocationInput" type="text" value="Remote" class="input-glass" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-300 mb-1">Skills (comma-separated)</label>
+          <input id="candSkillsInput" type="text" required placeholder="Node.js, PostgreSQL, Redis, TypeScript, Docker" class="input-glass" />
+        </div>
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button type="button" class="pill-action-btn" data-close-modal="candidateModal">Cancel</button>
+          <button type="submit" class="hero-cta-btn !py-2 !px-5 !text-xs">Add &amp; Score Candidate</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-5 right-5 z-[70] hidden glass-panel-sm px-4 py-2.5 text-xs font-medium text-white border-white/20 shadow-2xl"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
